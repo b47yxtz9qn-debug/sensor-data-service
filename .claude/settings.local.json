@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m py_compile main.py)",
+      "Bash(docker-compose *)",
+      "Bash(docker exec *)",
+      "Bash(lsblk *)",
+      "Bash(docker stop *)",
+      "Bash(docker rm *)",
+      "Bash(docker network *)",
+      "Bash(python -m py_compile /home/hlm/Desktop/docker-compose-images/receive_sersor_service_for_emqx/receive_sensor_data/services/batch_writer.py)",
+      "Bash(sudo rm *)",
+      "Bash(docker run *)"
+    ]
+  }
+}

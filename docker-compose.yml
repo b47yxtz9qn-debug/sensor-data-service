@@ -1,0 +1,76 @@
+services:
+  # 1. 数据采集与转发服务
+  receive_sensor_service:
+    build: .
+    container_name: receive_sensor
+
+    environment:
+      - TZ=Asia/Shanghai
+      - MQTT_HOST=112.74.43.154
+      - MQTT_PORT=1883
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - MYSQL_HOST=mysql
+      - MYSQL_PORT=3306
+      - MYSQL_USER=root
+      - MYSQL_PASSWORD=sensor123
+      - MYSQL_DB=sensor_db
+
+    volumes:
+      - /mnt/hdd/receive_sensor/csv:/app/csv_output
+
+    networks:
+      - iot_network
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    restart: always
+    depends_on:
+      - mysql
+      - redis
+
+    command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+
+  # 2. Redis 消息队列
+  redis:
+    image: redis:7-alpine
+    container_name: sensor_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - /data/receive_sensor/redis:/data
+    networks:
+      - iot_network
+    restart: always
+
+  # 3. MySQL 数据库
+  mysql:
+    image: mysql:8.0
+    container_name: sensor_mysql
+    environment:
+      - TZ=Asia/Shanghai
+      - MYSQL_ROOT_PASSWORD=sensor123
+      - MYSQL_DATABASE=sensor_db
+    ports:
+      - "3306:3306"
+    volumes:
+    # 将容器的数据挂载到机械硬盘
+      # - /mnt/hdd/receive_sensor/mysql:/var/lib/mysql
+      - /data/receive_sensor/mysql:/var/lib/mysql
+
+    networks:
+      - iot_network
+    restart: always
+    command:
+      - --default-authentication-plugin=mysql_native_password
+      - --default-time-zone=+08:00
+      # - --skip-ssl  #  NTFS 不支持改文件权限，跳过 SSL 密钥文件权限检查
+
+networks:
+  iot_network:
+    driver: bridge
